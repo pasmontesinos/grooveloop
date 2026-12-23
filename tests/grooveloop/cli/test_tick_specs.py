@@ -65,10 +65,3 @@ class TestTickSpecs:
         TickSpecs(specs=FakeStorySpecs(), repo=_REPO, graph=graph).publish()
 
         assert "[warn] story specs read failed in acme/sample: 502 Bad Gateway" in capsys.readouterr().err
-
-    def test_should_publish_nothing_without_a_graph(self) -> None:
-        specs = FakeStorySpecs()
-
-        TickSpecs(specs=specs, repo=_REPO, graph=None).publish()
-
-        assert specs.published == []

@@ -28,7 +28,7 @@ class SnapshotSource:
 
 
 class TickSnapshot:
-    def __init__(self, snapshots: LoopSnapshots, repo: str, source: SnapshotSource | None) -> None:
+    def __init__(self, snapshots: LoopSnapshots, repo: str, source: SnapshotSource) -> None:
         self._snapshots = snapshots
         self._repo = repo
         self._source = source
@@ -37,9 +37,6 @@ class TickSnapshot:
         self._snapshots.publish(LoopSnapshot(repo=self._repo, tick=tick, stories=self._read()))
 
     def _read(self) -> list[SnapshotStory]:
-        if self._source is None:
-            return []
-
         try:
             return [self._with_lessons(story, self._source) for story in self._source.stories.read()]
         except Exception as error:

@@ -26,8 +26,6 @@ if TYPE_CHECKING:
     from grooveloop.shared.domain.agent_task_type import AgentTaskType
     from grooveloop.shared.domain.clock import Clock
 
-_BASE_BRANCH = "master"
-_BASE_REVISION = f"origin/{_BASE_BRANCH}"
 _METADATA_FILE = "run.json"
 _LOG_FILE = "agent.log"
 _LEGACY_WORKTREE_DIR = "workdir"
@@ -37,12 +35,18 @@ _SESSION_HEAD_BYTES = 65_536
 
 class SubprocessAgentRunner(AgentRunner):
     def __init__(
-        self, runs_dir: Path, clock: Clock, command: AgentCommand, log_readers: dict[str, AgentLogReader]
+        self,
+        runs_dir: Path,
+        clock: Clock,
+        command: AgentCommand,
+        log_readers: dict[str, AgentLogReader],
+        default_branch: str,
     ) -> None:
         self._runs_dir = runs_dir
         self._clock = clock
         self._command = command
         self._log_readers = log_readers
+        self._default_branch = default_branch
 
     def dispatch(
         self,
@@ -115,7 +119,7 @@ class SubprocessAgentRunner(AgentRunner):
     def _launch(
         self, instruction: str, workdir: str, worktree: Path, run_dir: Path, run_id: str, model: str
     ) -> Popen[bytes]:
-        self._create_worktree(workdir, worktree)
+        self._create_worktree(workdir, worktree, self._default_branch)
 
         return self._spawn(self._command.argv(model), instruction, worktree, run_dir, run_id)
 
@@ -142,9 +146,9 @@ class SubprocessAgentRunner(AgentRunner):
             os.close(out_fd)
             os.close(err_fd)
 
-    def _create_worktree(self, base_repo: str, worktree: Path) -> None:
-        _git("-C", base_repo, "fetch", "origin", _BASE_BRANCH)
-        _git("-C", base_repo, "worktree", "add", "--detach", str(worktree), _BASE_REVISION)
+    def _create_worktree(self, base_repo: str, worktree: Path, base_branch: str) -> None:
+        _git("-C", base_repo, "fetch", "origin", base_branch)
+        _git("-C", base_repo, "worktree", "add", "--detach", str(worktree), f"origin/{base_branch}")
 
     def _discard_run(self, base_repo: str, worktree: Path, run_dir: Path) -> None:
         subprocess.run(

@@ -257,15 +257,6 @@ class TestTickPullRequests:
         assert details.numbers() == [12]
         assert "[warn] pull request details read failed in acme/sample: timeout" in capsys.readouterr().err
 
-    def test_should_publish_nothing_without_a_source(self) -> None:
-        details = FakePullRequestDetails([_stored(12)])
-
-        TickPullRequests(
-            details=details, repo=_REPO, clock=_clock(), snapshots=FakeLoopSnapshots(), source=None
-        ).publish()
-
-        assert details.numbers() == [12]
-
 
 class TestTickPullRequestsOfLessons:
     def test_should_publish_the_detail_of_the_open_conventions_pull_request_of_a_lesson(self) -> None:

@@ -9,15 +9,12 @@ if TYPE_CHECKING:
 
 
 class TickSpecs:
-    def __init__(self, specs: StorySpecs, repo: str, graph: GithubStoryGraph | None) -> None:
+    def __init__(self, specs: StorySpecs, repo: str, graph: GithubStoryGraph) -> None:
         self._specs = specs
         self._repo = repo
         self._graph = graph
 
     def publish(self) -> None:
-        if self._graph is None:
-            return
-
         try:
             stories = [story_nodes.story for story_nodes in self._graph.stories()]
         except Exception as error:

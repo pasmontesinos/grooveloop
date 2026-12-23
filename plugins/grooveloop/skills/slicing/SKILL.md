@@ -101,7 +101,7 @@ A slice is dispatchable when **all** its dependencies are merged.
 
 Two slices with no dependency between them go out at the same time (up to `--max-parallel-slices`, default `3`, slices in progress per Story, counting those in review or with an open PR). That is where the lead time gain is: while you review one PR, other agents are already working. **Design for parallelism, and design harder against merge conflicts.**
 
-The loop does not resolve merge conflicts. Each agent starts from `master` at dispatch time; when two parallel PRs change the same code, the second one to merge conflicts, and someone rebases it by hand. A conflict costs more than the parallelism saved.
+The loop does not resolve merge conflicts. Each agent starts from the default branch at dispatch time; when two parallel PRs change the same code, the second one to merge conflicts, and someone rebases it by hand. A conflict costs more than the parallelism saved.
 
 **Two slices are independent only if they do not change the same code.** Functional independence is not enough: two slices with unrelated behavior that edit the same file, the same test file or the same adapter are **not** independent.
 
@@ -126,12 +126,12 @@ A change to a hot spot goes into the earliest slice that needs it, and the slice
 
 ## Observable verification
 
-Each slice carries its own block, with the project commands and their assert. It runs **after the merge**, on `master`, and is never a requirement to approve the PR.
+Each slice carries its own block, with the project commands and their assert. It runs **after the merge**, on the default branch, and is never a requirement to approve the PR.
 
 ```markdown
 - **Observable verification:**
 
-  After merging to `master`:
+  After merging to the default branch:
 
   1. `<project command>; echo "exit=$?"` → `exit=0`.
   2. `<command that reads the effect>` → `<expected value>`.

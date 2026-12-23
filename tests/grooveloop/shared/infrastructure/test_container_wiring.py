@@ -26,6 +26,7 @@ from grooveloop.shared.domain.process_liveness import ProcessLiveness
 from grooveloop.shared.domain.workspace_containers import WorkspaceContainers
 from grooveloop.shared.domain.workspace_processes import WorkspaceProcesses
 from grooveloop.shared.infrastructure.agent_log_readers import AgentLogReaders
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.docker_workspace_containers import DockerWorkspaceContainers
 from grooveloop.shared.infrastructure.event_handler_registry import EventHandlerRegistry
 from grooveloop.shared.infrastructure.filesystem_agent_run_logs import FilesystemAgentRunLogs
@@ -89,6 +90,8 @@ class TestContainerWiring:
         assert isinstance(container.get(EventDispatcher), InjectorEventDispatcher)
 
     def test_should_resolve_a_runner_for_every_supported_engine(self) -> None:
+        container.bind(DefaultBranch, DefaultBranch("main"))
+
         registry = container.get(AgentRunnerRegistry)
 
         assert isinstance(registry.runner_for("claude"), SubprocessAgentRunner)
@@ -103,6 +106,7 @@ class TestContainerWiring:
 
     def test_should_resolve_every_tick_detector_from_the_invocation_inputs(self) -> None:
         bind_invocation_inputs("owner/repo", ".")
+        container.bind(DefaultBranch, DefaultBranch("main"))
 
         with container.override(Github, github_client_for_any_repo()):
             detectors = [container.get(detector_type) for detector_type in DETECTORS]

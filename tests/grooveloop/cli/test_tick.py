@@ -30,6 +30,7 @@ from grooveloop.shared.domain.agent_workspaces import AgentWorkspaces
 from grooveloop.shared.domain.workspace_containers import WorkspaceContainers
 from grooveloop.shared.infrastructure.agent_workdir import AgentWorkdir
 from grooveloop.shared.infrastructure.cli.exit_code import ExitCode
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.github_read_cache import GithubReadCache
 from grooveloop.shared.infrastructure.github_story_graph import GithubStoryGraph
 from grooveloop.shared.infrastructure.max_retries import MaxRetries
@@ -141,6 +142,11 @@ def _sliced_story_with_one_merged_slice_marked_for_verification(*verification_la
     github.get_repo.return_value = repo
 
     return github, story_issue, sub_issue
+
+
+@pytest.fixture(autouse=True)
+def default_branch_bound_by_the_loop() -> None:
+    container.bind(DefaultBranch, DefaultBranch("main"))
 
 
 @pytest.fixture

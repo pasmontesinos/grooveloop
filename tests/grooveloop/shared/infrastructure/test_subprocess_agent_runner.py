@@ -53,15 +53,15 @@ def _run_git(*args: str) -> None:
     )
 
 
-def _make_base_repo(tmp_path: Path) -> Path:
+def _make_base_repo(tmp_path: Path, branch: str = "master") -> Path:
     origin = tmp_path / "origin.git"
     base = tmp_path / "base"
-    _run_git("init", "--bare", "-b", "master", str(origin))
+    _run_git("init", "--bare", "-b", branch, str(origin))
     _run_git("clone", str(origin), str(base))
     (base / "README.md").write_text("base\n")
     _run_git("-C", str(base), "add", ".")
     _run_git("-C", str(base), "commit", "-m", "init")
-    _run_git("-C", str(base), "push", "origin", "master")
+    _run_git("-C", str(base), "push", "origin", branch)
 
     return base
 
@@ -85,7 +85,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(4242)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -119,7 +123,11 @@ class TestSubprocessAgentRunnerDispatch:
         ):
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -145,7 +153,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -173,7 +185,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -189,13 +205,44 @@ class TestSubprocessAgentRunnerDispatch:
         assert _commit_of(worktree, "HEAD") == _commit_of(base, "origin/master")
         assert not (worktree / "leftover.txt").exists()
 
+    def test_dispatch_should_base_the_worktree_on_the_default_branch_when_the_repository_has_no_master(
+        self, tmp_path: Path
+    ) -> None:
+        base = _make_base_repo(tmp_path, branch="main")
+        runs_dir = tmp_path / "runs"
+        with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
+            popen.return_value = _launched(1)
+            runner = SubprocessAgentRunner(
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="main",
+            )
+
+            run = runner.dispatch(
+                "implement the slice",
+                workdir=str(base),
+                task_type=AgentTaskType.IMPLEMENT_SLICE,
+                slice_id="12",
+                repo="owner/repo",
+                model="opus",
+            )
+
+        worktree = runs_dir / run.run_id / f"s12-{run.run_id[:8]}"
+        assert _commit_of(worktree, "HEAD") == _commit_of(base, "origin/main")
+
     def test_dispatch_should_name_the_worktrees_of_two_runs_of_the_same_slice_differently(self, tmp_path: Path) -> None:
         base = _make_base_repo(tmp_path)
         runs_dir = tmp_path / "runs"
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             first = runner.dispatch(
@@ -227,7 +274,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -248,7 +299,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(7)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=_stub_command(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=_stub_command(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -272,7 +327,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -297,7 +356,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -318,7 +381,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(4242)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -340,7 +407,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=_stub_command(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=_stub_command(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -360,7 +431,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=_stub_command(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=_stub_command(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -381,7 +456,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -402,7 +481,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -423,7 +506,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -446,7 +533,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -470,7 +561,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -492,7 +587,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -516,7 +615,11 @@ class TestSubprocessAgentRunnerDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -556,7 +659,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
         _run_git("-C", str(base), "remote", "set-url", "origin", str(tmp_path / "gone.git"))
         runs_dir = tmp_path / "runs"
         runner = SubprocessAgentRunner(
-            runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=runs_dir,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError):
@@ -575,7 +682,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
         base = _make_base_repo(tmp_path)
         _run_git("-C", str(base), "remote", "set-url", "origin", str(tmp_path / "gone.git"))
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path / "runs",
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError) as error:
@@ -600,7 +711,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
         _break_post_checkout_hook(base)
         runs_dir = tmp_path / "runs"
         runner = SubprocessAgentRunner(
-            runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=runs_dir,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError) as error:
@@ -624,7 +739,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
         base = _make_base_repo(tmp_path)
         runs_dir = tmp_path / "runs"
         runner = SubprocessAgentRunner(
-            runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=runs_dir,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
@@ -648,7 +767,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
             popen.return_value = _launched(1)
             runner = SubprocessAgentRunner(
-                runs_dir=runs_dir, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+                runs_dir=runs_dir,
+                clock=clock_at(_NOW),
+                command=ClaudeCommand(),
+                log_readers=_LOG_READERS,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -672,7 +795,11 @@ class TestSubprocessAgentRunnerFailedDispatch:
 class TestSubprocessAgentRunnerOutcome:
     def test_outcome_of_is_running_when_there_is_no_exit_marker(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -682,14 +809,22 @@ class TestSubprocessAgentRunnerOutcome:
 
     def test_outcome_of_is_running_when_the_run_dir_is_missing(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         assert runner.outcome_of("unknown-run") == AgentOutcome.RUNNING
 
     def test_outcome_of_is_succeeded_when_the_exit_marker_is_zero(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -699,7 +834,11 @@ class TestSubprocessAgentRunnerOutcome:
 
     def test_outcome_of_is_failed_when_the_log_declares_an_unknown_cause(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -710,7 +849,11 @@ class TestSubprocessAgentRunnerOutcome:
 
     def test_outcome_of_is_interrupted_when_the_log_declares_a_recoverable_cause(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -721,7 +864,11 @@ class TestSubprocessAgentRunnerOutcome:
 
     def test_outcome_of_reads_the_log_with_the_reader_of_the_engine_of_the_run(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -735,7 +882,11 @@ class TestSubprocessAgentRunnerOutcome:
 class TestSubprocessAgentRunnerVerdict:
     def test_verdict_of_declares_the_cause_and_the_end_instant_of_a_finished_run(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -750,7 +901,11 @@ class TestSubprocessAgentRunnerVerdict:
 
     def test_verdict_of_has_no_end_instant_while_the_run_is_running(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -788,7 +943,11 @@ def _launch_run_process(run_dir: Path) -> subprocess.Popen[bytes]:
 class TestSubprocessAgentRunnerUnfinishedRun:
     def test_verdict_of_leaves_running_and_untouched_a_run_whose_process_vanished(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
 
@@ -799,7 +958,11 @@ class TestSubprocessAgentRunnerUnfinishedRun:
 
     def test_verdict_of_sends_no_signal_to_a_run_silent_for_thirty_minutes(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         process = _launch_run_process(tmp_path / "run-1")
         try:
@@ -818,7 +981,11 @@ class TestSubprocessAgentRunnerUnfinishedRun:
 
     def test_verdict_of_is_interrupted_by_vanishing_when_the_log_was_closed_as_vanished(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
         (run_dir / "agent.log").write_text("working on it\n\n[AGENT_VANISHED]\n[AGENT_EXIT] 143\n")
@@ -830,7 +997,11 @@ class TestSubprocessAgentRunnerUnfinishedRun:
 
     def test_verdict_of_is_interrupted_by_stalling_when_the_log_was_closed_as_stalled(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path, clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path,
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
         (run_dir / "agent.log").write_text("working on it\n\n[AGENT_STALLED]\n[AGENT_EXIT] 143\n")
@@ -854,7 +1025,11 @@ class TestSubprocessAgentRunnerPushedBranch:
         worktree = _worktree_on_branch(tmp_path, "run-1", "feat/previous-attempt")
         _run_git("-C", str(worktree), "push", "origin", "feat/previous-attempt")
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path / "runs",
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") == "feat/previous-attempt"
@@ -862,7 +1037,11 @@ class TestSubprocessAgentRunnerPushedBranch:
     def test_pushed_branch_of_is_none_when_the_branch_never_reached_origin(self, tmp_path: Path) -> None:
         _worktree_on_branch(tmp_path, "run-1", "feat/previous-attempt")
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path / "runs",
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
@@ -872,14 +1051,22 @@ class TestSubprocessAgentRunnerPushedBranch:
         worktree = tmp_path / "runs" / "run-1" / "workdir"
         _run_git("-C", str(base), "worktree", "add", "--detach", str(worktree), "origin/master")
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path / "runs",
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
 
     def test_pushed_branch_of_is_none_when_the_run_has_no_worktree(self, tmp_path: Path) -> None:
         runner = SubprocessAgentRunner(
-            runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+            runs_dir=tmp_path / "runs",
+            clock=clock_at(_NOW),
+            command=ClaudeCommand(),
+            log_readers=_LOG_READERS,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
@@ -908,7 +1095,11 @@ def _finished_run(tmp_path: Path, run_id: str, engine: str = "claude", session_l
 
 def _resuming_runner(tmp_path: Path) -> SubprocessAgentRunner:
     return SubprocessAgentRunner(
-        runs_dir=tmp_path / "runs", clock=clock_at(_NOW), command=ClaudeCommand(), log_readers=_LOG_READERS
+        runs_dir=tmp_path / "runs",
+        clock=clock_at(_NOW),
+        command=ClaudeCommand(),
+        log_readers=_LOG_READERS,
+        default_branch="master",
     )
 
 

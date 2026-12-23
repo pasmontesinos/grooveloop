@@ -13,7 +13,7 @@ grooveloop is my own way of working with coding agents, turned into a tool. I us
 I use it every day, on experiments, on personal projects and on projects with a high impact in production. That is why it is not a loop to hand everything over to the agents. It is a loop with control:
 
 - **You think the spec.** The cut into slices, the order and the dependencies are yours.
-- **You decide.** Merge approves, close rejects, a comment redirects. Nothing reaches `master` without your merge unless you choose `--auto-merge`.
+- **You decide.** Merge approves, close rejects, a comment redirects. Nothing reaches the default branch without your merge unless you choose `--auto-merge`.
 - **It improves continuously.** Each redirection you mark as a lesson becomes a conventions pull request that you review, so the same correction is not needed twice.
 
 > **Status:** personal project in daily use, published as it is. No guarantees and no support. It runs on one machine, against repositories you own.
@@ -135,15 +135,15 @@ To pause a Story, relabel its `pending` slices as `blocked`. To resume, relabel 
 
 ### Auto-merge
 
-`--auto-merge` is **off by default**, and the default is deliberate. With it, the loop squash-merges into `master` every pull request that the automated reviewer approves (`approve` or `minor`) as soon as GitHub reports it as mergeable. **No human reviews that code before it lands.**
+`--auto-merge` is **off by default**, and the default is deliberate. With it, the loop squash-merges into the default branch every pull request that the automated reviewer approves (`approve` or `minor`) as soon as GitHub reports it as mergeable. **No human reviews that code before it lands.**
 
 Turn it on only when that is acceptable for the repository:
 
-- what `master` triggers: a deploy to production, a release, a package publication;
+- what a merge into the default branch triggers: a deploy to production, a release, a package publication;
 - how much you trust the checks that gate the merge: the automated reviewer, which is an agent and can be wrong, and the CI of the repository. The loop merges only when GitHub reports the pull request as `clean`, so a failing or running check stops it; but a check that has not been registered yet does not, so the merge can happen before CI starts. Required checks in branch protection close that gap;
 - how cheap it is to undo: a `git revert` of a squash commit is easy, a bad deploy or a published release may not be.
 
-A safe way to start is a repository without automatic deploys and with branch protection on `master`.
+A safe way to start is a repository without automatic deploys and with branch protection on the default branch.
 
 ### The journal
 
@@ -235,7 +235,7 @@ Without that configuration, the deploy verdict is "inconclusive" and the report 
 | `0` | Success. | `loop --once` with a passing tick, a clean Ctrl-C of `loop`, `q` in `watch`. |
 | `1` | The command ran and the result is a failure. | A required probe failed in `doctor`, the single tick of `loop --once` failed, `usage` found no sessions for the slice. |
 | `2` | Usage error. | Unrecognized or invalid arguments, an unknown journal kind, `--repo` without `--story` in `note`/`journal`, `watch` without a TTY. |
-| `3` | Preflight failed: the environment is not ready. | `loop` refuses to start because a required probe failed. |
+| `3` | Preflight failed: the environment is not ready. | `loop` refuses to start because a required probe failed or the target repository cannot be read. |
 | `4` | Missing context. | `note`/`journal` outside an agent run without `--repo` and `--story`. |
 
 In continuous mode, a failed tick or a target repository that cannot be loaded does not stop `loop`: it writes a `[fail]` or `[warn]` line to stderr and keeps going.

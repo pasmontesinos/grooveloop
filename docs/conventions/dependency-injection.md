@@ -85,6 +85,8 @@ def bind_invocation_inputs(
 
 `loop` and `tick` call it; `doctor` binds only `AgentWorkdir` and, with `--repo`, `TargetRepo`.
 
+`DefaultBranch` (the default branch of the target repository) is not a CLI argument, so it is not in `bind_invocation_inputs`: `loop_command.run` binds it once per session, after the preflight, from the `Repository` it loads at startup. The tick does not bind it again, so a test that resolves an `AgentRunner`, an `AgentRunnerRegistry` or a `RefinementTask` from the container without going through `loop` binds it itself.
+
 **Rule:** `EventHandler`s are registered with `bind_event_handlers(binder, {...})` (`shared/infrastructure/event_handler_binding.py`) inside `configure(binder)`, mapping each event type to its handler. The helper does two inseparable things: it registers the handler in the `EventDispatcher` **and** binds it in the binder. The root injector is created with `auto_bind=False`, so it does not know how to build a class nobody has bound. The loop runs in the root injector, so registering without binding breaks event delivery.
 
 ```python

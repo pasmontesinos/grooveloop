@@ -29,6 +29,7 @@ from grooveloop.shared.domain.story_specs import StorySpecs
 from grooveloop.shared.infrastructure.agent_profiles_probe import AgentProfilesProbe
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
 from grooveloop.shared.infrastructure.cli.exit_code import ExitCode
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
 from grooveloop.shared.infrastructure.github_graphql_probe import GithubGraphQLProbe
@@ -74,6 +75,19 @@ def _tick_recording(ensured: list[int], labels: Mock) -> Callable[..., int]:
         ensured.append(labels.ensure.call_count)
 
         return 0
+
+    return run
+
+
+def _tick_renaming_the_default_branch_afterwards(repo: Mock, new_name: str, seen: list[str]) -> Callable[..., int]:
+    run_tick = tick_module.run
+
+    def run(*args: Any, **kwargs: Any) -> int:
+        exit_code = run_tick(*args, **kwargs)
+        seen.append(container.get(DefaultBranch).value)
+        repo.default_branch = new_name
+
+        return exit_code
 
     return run
 
@@ -434,17 +448,14 @@ class TestLoopCommand:
             auto_merge=False,
         )
 
-    def test_should_keep_looping_when_a_tick_raises(self) -> None:
-        github = create_autospec(Github, spec_set=True, instance=True)
-        github.get_repo.side_effect = RuntimeError("boom")
+    def test_should_keep_looping_when_a_tick_raises(self, github_with_a_sliced_story: Mock) -> None:
         snapshots = FakeLoopSnapshots()
         with (
-            container.override(Github, github),
             container.override(LoopSnapshots, snapshots),
             patch.object(tick_module, "run", side_effect=RuntimeError("boom")),
             patch("grooveloop.cli.loop_command.time.sleep", side_effect=[None, KeyboardInterrupt()]),
         ):
-            exit_code = loop_command.run("acme/inexistente", interval=2)
+            exit_code = loop_command.run("acme/sample", interval=2)
 
         assert exit_code == 0
         assert snapshots.published[-1].tick.outcome == "failed"
@@ -570,38 +581,65 @@ class TestLoopCommand:
 
         assert snapshots.published[-1].tick.interval_seconds == 1800
 
-    def test_should_publish_the_failed_outcome_and_exit_with_failure_when_the_single_tick_fails(self) -> None:
-        github = create_autospec(Github, spec_set=True, instance=True)
-        github.get_repo.side_effect = RuntimeError("boom")
+    def test_should_publish_the_failed_outcome_and_exit_with_failure_when_the_single_tick_fails(
+        self, github_with_a_sliced_story: Mock
+    ) -> None:
         snapshots = FakeLoopSnapshots()
         with (
-            container.override(Github, github),
             container.override(LoopSnapshots, snapshots),
             patch.object(tick_module, "run", return_value=1),
         ):
-            exit_code = loop_command.run("acme/inexistente", once=True)
+            exit_code = loop_command.run("acme/sample", once=True)
 
         assert exit_code == ExitCode.FAILURE
         assert snapshots.published[-1].tick.outcome == "failed"
-        assert snapshots.published[-1].stories == []
 
-    def test_should_warn_and_keep_ticking_when_the_repository_cannot_be_loaded(
+    def test_should_refuse_to_start_when_the_repository_cannot_be_read(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:
         github = create_autospec(Github, spec_set=True, instance=True)
         github.get_repo.side_effect = RuntimeError("bad credentials")
+        labels = create_autospec(GithubDeliveryLabels, spec_set=True, instance=True)
+        presence = FakeLoopPresence()
         with (
             container.override(Github, github),
+            container.override(GithubDeliveryLabels, labels),
+            container.override(LoopPresence, presence),
             container.override(LoopSnapshots, FakeLoopSnapshots()),
             patch.object(tick_module, "run", return_value=0) as tick,
         ):
             exit_code = loop_command.run("acme/inexistente", once=True)
 
         captured = capsys.readouterr()
-        assert exit_code == 0
-        assert tick.called
+        assert exit_code == ExitCode.PREFLIGHT_FAILED
+        tick.assert_not_called()
+        labels.ensure.assert_not_called()
+        assert presence.beats == []
         assert captured.out == ""
-        assert "[warn] target repository unavailable in acme/inexistente: bad credentials" in captured.err
+        assert "[fail] target repository unavailable in acme/inexistente: bad credentials" in captured.err
+
+    def test_should_keep_the_default_branch_of_the_start_across_the_ticks_of_the_session(
+        self, github_with_a_sliced_story: Mock
+    ) -> None:
+        github_with_a_sliced_story.default_branch = "main"
+        clock = clock_at(_T0)
+        seen: list[str] = []
+        with (
+            container.override(Clock, clock),
+            container.override(LoopSnapshots, FakeLoopSnapshots()),
+            patch.object(
+                tick_module,
+                "run",
+                side_effect=_tick_renaming_the_default_branch_afterwards(github_with_a_sliced_story, "trunk", seen),
+            ),
+            patch(
+                "grooveloop.cli.loop_command.time.sleep",
+                side_effect=_sleep_advancing(clock, 3, None, KeyboardInterrupt()),
+            ),
+        ):
+            loop_command.run("acme/sample", interval=3, tick_interval=3)
+
+        assert seen == ["main", "main"]
 
     def test_should_resolve_the_repository_once(self, github_with_a_sliced_story: Mock) -> None:
         github = create_autospec(Github, spec_set=True, instance=True)

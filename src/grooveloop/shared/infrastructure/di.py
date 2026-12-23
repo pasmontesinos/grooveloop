@@ -29,6 +29,7 @@ from grooveloop.shared.infrastructure.agent_workdir import AgentWorkdir
 from grooveloop.shared.infrastructure.claude_command import ClaudeCommand
 from grooveloop.shared.infrastructure.claude_log_reader import ClaudeLogReader
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.docker_workspace_containers import DockerWorkspaceContainers
 from grooveloop.shared.infrastructure.event_handler_registry import EventHandlerRegistry
@@ -125,20 +126,33 @@ class SharedModule(Module):
 
     @provider
     def agent_runner(
-        self, clock: Clock, command: AgentCommand, runs_dir: RunsDir, log_readers: AgentLogReaders
+        self,
+        clock: Clock,
+        command: AgentCommand,
+        runs_dir: RunsDir,
+        log_readers: AgentLogReaders,
+        default_branch: DefaultBranch,
     ) -> AgentRunner:
         return SubprocessAgentRunner(
-            runs_dir=runs_dir.value, clock=clock, command=command, log_readers=log_readers.value
+            runs_dir=runs_dir.value,
+            clock=clock,
+            command=command,
+            log_readers=log_readers.value,
+            default_branch=default_branch.value,
         )
 
     @provider
     def agent_runner_registry(
-        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders
+        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders, default_branch: DefaultBranch
     ) -> AgentRunnerRegistry:
         return MappedAgentRunnerRegistry(
             {
                 command.engine: SubprocessAgentRunner(
-                    runs_dir=runs_dir.value, clock=clock, command=command, log_readers=log_readers.value
+                    runs_dir=runs_dir.value,
+                    clock=clock,
+                    command=command,
+                    log_readers=log_readers.value,
+                    default_branch=default_branch.value,
                 )
                 for command in _AGENT_COMMANDS
             }
