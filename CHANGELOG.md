@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.2](https://github.com/pasmontesinos/grooveloop/compare/v0.1.1...v0.1.2) (2026-12-23)
+
+
+### Features
+
+* **cli:** check the default branch on origin in the preflight ([#46](https://github.com/pasmontesinos/grooveloop/issues/46)) ([1b9657a](https://github.com/pasmontesinos/grooveloop/commit/1b9657ae93607fec6be96a7542df020299f3d1bf))
+* **shared:** start the agents from the default branch of the repository ([#42](https://github.com/pasmontesinos/grooveloop/issues/42)) ([5c43e87](https://github.com/pasmontesinos/grooveloop/commit/5c43e87ab4552cd16dfc085a1336a70f9402a066))
+
+
+### Documentation
+
+* **conventions:** require a domain reason to add a port ([#45](https://github.com/pasmontesinos/grooveloop/issues/45)) ([7597b22](https://github.com/pasmontesinos/grooveloop/commit/7597b223af6c915ef6f8c5e07664ade04f6ef6f1))
+
 ## [0.1.1](https://github.com/pasmontesinos/grooveloop/compare/v0.1.0...v0.1.1) (2026-10-18)
 
 
