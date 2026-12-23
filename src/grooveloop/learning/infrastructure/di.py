@@ -45,7 +45,7 @@ from grooveloop.shared.application.queries.uncaptured_lessons import UncapturedL
 from grooveloop.shared.domain.agent_profiles import AgentProfiles
 from grooveloop.shared.domain.agent_runner_registry import AgentRunnerRegistry
 from grooveloop.shared.domain.clock import Clock
-from grooveloop.shared.domain.default_branches import DefaultBranches
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.event_handler_binding import bind_event_handlers
 from grooveloop.shared.infrastructure.github_read_cache import GithubReadCache
 from grooveloop.shared.infrastructure.injector_lookup import resolve
@@ -113,8 +113,8 @@ class LearningModule(Module):
         )
 
     @provider
-    def refinement_task(self, default_branches: DefaultBranches) -> RefinementTask:
-        return RefinementTask(default_branches)
+    def refinement_task(self, default_branch: DefaultBranch) -> RefinementTask:
+        return RefinementTask(default_branch.value)
 
     @provider
     def learn_lesson_command_handler(self, lesson_repository: LessonRepository) -> LearnLessonCommandHandler:

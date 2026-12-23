@@ -21,14 +21,12 @@ from grooveloop.shared.infrastructure.git_command_error import GitCommandError
 from grooveloop.shared.infrastructure.opencode_log_reader import OpencodeLogReader
 from grooveloop.shared.infrastructure.subprocess_agent_runner import SubprocessAgentRunner
 from tests.playground.shared.infrastructure.clock import clock_at
-from tests.playground.shared.infrastructure.default_branches import default_branches_of
 
 if TYPE_CHECKING:
     from grooveloop.shared.domain.agent_log_reader import AgentLogReader
 
 _NOW = datetime(2026, 6, 30, 12, 0, 0, tzinfo=UTC)
 _LOG_READERS: dict[str, AgentLogReader] = {"claude": ClaudeLogReader(), "opencode": OpencodeLogReader()}
-_MASTER = default_branches_of({"owner/repo": "master"})
 
 
 def _stub_command() -> Any:
@@ -91,7 +89,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -129,7 +127,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -159,7 +157,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -191,7 +189,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -219,7 +217,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=default_branches_of({"owner/repo": "main"}),
+                default_branch="main",
             )
 
             run = runner.dispatch(
@@ -244,7 +242,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             first = runner.dispatch(
@@ -280,7 +278,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -305,7 +303,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=_stub_command(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -333,7 +331,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -362,7 +360,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -387,7 +385,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -413,7 +411,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=_stub_command(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -437,7 +435,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=_stub_command(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -462,7 +460,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -487,7 +485,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -512,7 +510,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -539,7 +537,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -567,7 +565,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -593,7 +591,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -621,7 +619,7 @@ class TestSubprocessAgentRunnerDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             runner.dispatch(
@@ -665,7 +663,7 @@ class TestSubprocessAgentRunnerFailedDispatch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError):
@@ -688,7 +686,7 @@ class TestSubprocessAgentRunnerFailedDispatch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError) as error:
@@ -717,7 +715,7 @@ class TestSubprocessAgentRunnerFailedDispatch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         with pytest.raises(GitCommandError) as error:
@@ -745,7 +743,7 @@ class TestSubprocessAgentRunnerFailedDispatch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         with patch("grooveloop.shared.infrastructure.subprocess_agent_runner.Popen") as popen:
@@ -773,7 +771,7 @@ class TestSubprocessAgentRunnerFailedDispatch:
                 clock=clock_at(_NOW),
                 command=ClaudeCommand(),
                 log_readers=_LOG_READERS,
-                default_branches=_MASTER,
+                default_branch="master",
             )
 
             run = runner.dispatch(
@@ -801,7 +799,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -815,7 +813,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         assert runner.outcome_of("unknown-run") == AgentOutcome.RUNNING
@@ -826,7 +824,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -840,7 +838,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -855,7 +853,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -870,7 +868,7 @@ class TestSubprocessAgentRunnerOutcome:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -888,7 +886,7 @@ class TestSubprocessAgentRunnerVerdict:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -907,7 +905,7 @@ class TestSubprocessAgentRunnerVerdict:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = tmp_path / "run-1"
         run_dir.mkdir()
@@ -949,7 +947,7 @@ class TestSubprocessAgentRunnerUnfinishedRun:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
 
@@ -964,7 +962,7 @@ class TestSubprocessAgentRunnerUnfinishedRun:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         process = _launch_run_process(tmp_path / "run-1")
         try:
@@ -987,7 +985,7 @@ class TestSubprocessAgentRunnerUnfinishedRun:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
         (run_dir / "agent.log").write_text("working on it\n\n[AGENT_VANISHED]\n[AGENT_EXIT] 143\n")
@@ -1003,7 +1001,7 @@ class TestSubprocessAgentRunnerUnfinishedRun:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
         run_dir = _run_dir_launched_by(tmp_path, _exited_pid())
         (run_dir / "agent.log").write_text("working on it\n\n[AGENT_STALLED]\n[AGENT_EXIT] 143\n")
@@ -1031,7 +1029,7 @@ class TestSubprocessAgentRunnerPushedBranch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") == "feat/previous-attempt"
@@ -1043,7 +1041,7 @@ class TestSubprocessAgentRunnerPushedBranch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
@@ -1057,7 +1055,7 @@ class TestSubprocessAgentRunnerPushedBranch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
@@ -1068,7 +1066,7 @@ class TestSubprocessAgentRunnerPushedBranch:
             clock=clock_at(_NOW),
             command=ClaudeCommand(),
             log_readers=_LOG_READERS,
-            default_branches=_MASTER,
+            default_branch="master",
         )
 
         assert runner.pushed_branch_of("run-1") is None
@@ -1101,7 +1099,7 @@ def _resuming_runner(tmp_path: Path) -> SubprocessAgentRunner:
         clock=clock_at(_NOW),
         command=ClaudeCommand(),
         log_readers=_LOG_READERS,
-        default_branches=_MASTER,
+        default_branch="master",
     )
 
 

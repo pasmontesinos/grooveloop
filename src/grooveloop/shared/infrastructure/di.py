@@ -16,7 +16,6 @@ from grooveloop.shared.domain.agent_runner import AgentRunner
 from grooveloop.shared.domain.agent_runner_registry import AgentRunnerRegistry
 from grooveloop.shared.domain.agent_workspaces import AgentWorkspaces
 from grooveloop.shared.domain.clock import Clock
-from grooveloop.shared.domain.default_branches import DefaultBranches
 from grooveloop.shared.domain.loop_presence import LoopPresence
 from grooveloop.shared.domain.loop_snapshots import LoopSnapshots
 from grooveloop.shared.domain.process_liveness import ProcessLiveness
@@ -30,6 +29,7 @@ from grooveloop.shared.infrastructure.agent_workdir import AgentWorkdir
 from grooveloop.shared.infrastructure.claude_command import ClaudeCommand
 from grooveloop.shared.infrastructure.claude_log_reader import ClaudeLogReader
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.docker_workspace_containers import DockerWorkspaceContainers
 from grooveloop.shared.infrastructure.event_handler_registry import EventHandlerRegistry
@@ -40,7 +40,6 @@ from grooveloop.shared.infrastructure.filesystem_loop_snapshots import Filesyste
 from grooveloop.shared.infrastructure.filesystem_pull_request_details import FilesystemPullRequestDetails
 from grooveloop.shared.infrastructure.filesystem_story_specs import FilesystemStorySpecs
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
-from grooveloop.shared.infrastructure.github_default_branches import GithubDefaultBranches
 from grooveloop.shared.infrastructure.github_graphql_probe import GithubGraphQLProbe
 from grooveloop.shared.infrastructure.github_read_cache import GithubReadCache
 from grooveloop.shared.infrastructure.github_token import github_token
@@ -114,10 +113,6 @@ class SharedModule(Module):
         return Github(auth=Auth.Token(github_token()))
 
     @provider
-    def default_branches(self, github: Github, cache: GithubReadCache) -> DefaultBranches:
-        return GithubDefaultBranches(github, cache)
-
-    @provider
     def github_auth_probe(self, github: Github) -> GithubAuthProbe:
         return GithubAuthProbe(github)
 
@@ -136,19 +131,19 @@ class SharedModule(Module):
         command: AgentCommand,
         runs_dir: RunsDir,
         log_readers: AgentLogReaders,
-        default_branches: DefaultBranches,
+        default_branch: DefaultBranch,
     ) -> AgentRunner:
         return SubprocessAgentRunner(
             runs_dir=runs_dir.value,
             clock=clock,
             command=command,
             log_readers=log_readers.value,
-            default_branches=default_branches,
+            default_branch=default_branch.value,
         )
 
     @provider
     def agent_runner_registry(
-        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders, default_branches: DefaultBranches
+        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders, default_branch: DefaultBranch
     ) -> AgentRunnerRegistry:
         return MappedAgentRunnerRegistry(
             {
@@ -157,7 +152,7 @@ class SharedModule(Module):
                     clock=clock,
                     command=command,
                     log_readers=log_readers.value,
-                    default_branches=default_branches,
+                    default_branch=default_branch.value,
                 )
                 for command in _AGENT_COMMANDS
             }

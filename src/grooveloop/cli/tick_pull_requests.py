@@ -28,7 +28,7 @@ class TickPullRequests:
         repo: str,
         clock: Clock,
         snapshots: LoopSnapshots,
-        source: PullRequestsSource | None,
+        source: PullRequestsSource,
     ) -> None:
         self._details = details
         self._repo = repo
@@ -37,9 +37,6 @@ class TickPullRequests:
         self._source = source
 
     def publish(self) -> None:
-        if self._source is None:
-            return
-
         try:
             pulls = _open_pulls_of(self._source.graph)
         except Exception as error:

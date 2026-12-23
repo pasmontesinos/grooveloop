@@ -25,7 +25,6 @@ if TYPE_CHECKING:
     from grooveloop.shared.domain.agent_run_verdict import AgentRunVerdict
     from grooveloop.shared.domain.agent_task_type import AgentTaskType
     from grooveloop.shared.domain.clock import Clock
-    from grooveloop.shared.domain.default_branches import DefaultBranches
 
 _METADATA_FILE = "run.json"
 _LOG_FILE = "agent.log"
@@ -41,13 +40,13 @@ class SubprocessAgentRunner(AgentRunner):
         clock: Clock,
         command: AgentCommand,
         log_readers: dict[str, AgentLogReader],
-        default_branches: DefaultBranches,
+        default_branch: str,
     ) -> None:
         self._runs_dir = runs_dir
         self._clock = clock
         self._command = command
         self._log_readers = log_readers
-        self._default_branches = default_branches
+        self._default_branch = default_branch
 
     def dispatch(
         self,
@@ -67,7 +66,7 @@ class SubprocessAgentRunner(AgentRunner):
 
         try:
             self._write_metadata(run_dir, worktree, task_type, slice_id, repo, model, story_id, profile)
-            process = self._launch(instruction, workdir, worktree, run_dir, run_id, repo, model)
+            process = self._launch(instruction, workdir, worktree, run_dir, run_id, model)
         except BaseException:
             self._discard_run(workdir, worktree, run_dir)
             raise
@@ -118,9 +117,9 @@ class SubprocessAgentRunner(AgentRunner):
         (run_dir / _METADATA_FILE).write_text(json.dumps(metadata))
 
     def _launch(
-        self, instruction: str, workdir: str, worktree: Path, run_dir: Path, run_id: str, repo: str, model: str
+        self, instruction: str, workdir: str, worktree: Path, run_dir: Path, run_id: str, model: str
     ) -> Popen[bytes]:
-        self._create_worktree(workdir, worktree, self._default_branches.of(repo))
+        self._create_worktree(workdir, worktree, self._default_branch)
 
         return self._spawn(self._command.argv(model), instruction, worktree, run_dir, run_id)
 

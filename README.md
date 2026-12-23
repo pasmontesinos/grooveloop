@@ -235,7 +235,7 @@ Without that configuration, the deploy verdict is "inconclusive" and the report 
 | `0` | Success. | `loop --once` with a passing tick, a clean Ctrl-C of `loop`, `q` in `watch`. |
 | `1` | The command ran and the result is a failure. | A required probe failed in `doctor`, the single tick of `loop --once` failed, `usage` found no sessions for the slice. |
 | `2` | Usage error. | Unrecognized or invalid arguments, an unknown journal kind, `--repo` without `--story` in `note`/`journal`, `watch` without a TTY. |
-| `3` | Preflight failed: the environment is not ready. | `loop` refuses to start because a required probe failed. |
+| `3` | Preflight failed: the environment is not ready. | `loop` refuses to start because a required probe failed or the target repository cannot be read. |
 | `4` | Missing context. | `note`/`journal` outside an agent run without `--repo` and `--story`. |
 
 In continuous mode, a failed tick or a target repository that cannot be loaded does not stop `loop`: it writes a `[fail]` or `[warn]` line to stderr and keeps going.

@@ -26,6 +26,7 @@ from grooveloop.shared.domain.snapshot_tick import SnapshotTick
 from grooveloop.shared.domain.story_specs import StorySpecs
 from grooveloop.shared.domain.tick_outcome import TickOutcome
 from grooveloop.shared.infrastructure.cli.exit_code import ExitCode
+from grooveloop.shared.infrastructure.default_branch import DefaultBranch
 from grooveloop.shared.infrastructure.github_pull_request_contents import GithubPullRequestContents
 from grooveloop.shared.infrastructure.github_read_cache import GithubReadCache
 from grooveloop.shared.infrastructure.github_story_graph import GithubStoryGraph
@@ -107,11 +108,17 @@ def run(
     if not _preflight_passes(auto_merge):
         return ExitCode.PREFLIGHT_FAILED
 
+    repository = _repository(repo_full_name)
+    if repository is None:
+        return ExitCode.PREFLIGHT_FAILED
+
+    container.bind(DefaultBranch, DefaultBranch(repository.default_branch))
+
     _ensure_delivery_labels(repo_full_name)
 
     clock = container.get(Clock)
     presence = container.get(LoopPresence)
-    publishers = _build_tick_publishers(_repository(repo_full_name), repo_full_name, clock)
+    publishers = _build_tick_publishers(repository, repo_full_name, clock)
 
     _beat(presence, repo_full_name)
     if once:
@@ -126,12 +133,12 @@ def _repository(repo_full_name: str) -> Repository | None:
     try:
         return target_repository(container.get(Github), container.get(TargetRepo), container.get(GithubReadCache))
     except Exception as error:
-        print(f"[warn] target repository unavailable in {repo_full_name}: {error}", file=sys.stderr)
+        print(f"[fail] target repository unavailable in {repo_full_name}: {error}", file=sys.stderr)
 
         return None
 
 
-def _build_tick_publishers(repo: Repository | None, repo_full_name: str, clock: Clock) -> _TickPublishers:
+def _build_tick_publishers(repo: Repository, repo_full_name: str, clock: Clock) -> _TickPublishers:
     return _TickPublishers(
         snapshot=TickSnapshot(
             snapshots=container.get(LoopSnapshots),
@@ -149,30 +156,21 @@ def _build_tick_publishers(repo: Repository | None, repo_full_name: str, clock: 
     )
 
 
-def _snapshot_source(repo: Repository | None) -> SnapshotSource | None:
-    if repo is None:
-        return None
-
+def _snapshot_source(repo: Repository) -> SnapshotSource:
     return SnapshotSource(
         stories=StorySnapshot(GithubStoryGraph(repo, container.get(GithubReadCache))),
         lessons=container.get(StoryLessonsQueryHandler),
     )
 
 
-def _pull_requests_source(repo: Repository | None) -> PullRequestsSource | None:
-    if repo is None:
-        return None
-
+def _pull_requests_source(repo: Repository) -> PullRequestsSource:
     return PullRequestsSource(
         graph=GithubStoryGraph(repo, container.get(GithubReadCache)),
         contents=GithubPullRequestContents(repo),
     )
 
 
-def _story_graph(repo: Repository | None) -> GithubStoryGraph | None:
-    if repo is None:
-        return None
-
+def _story_graph(repo: Repository) -> GithubStoryGraph:
     return GithubStoryGraph(repo, container.get(GithubReadCache))
 
 
