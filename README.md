@@ -205,7 +205,7 @@ Without that configuration, the deploy verdict is "inconclusive" and the report 
 |---|---|
 | `grooveloop loop --repo <owner>/<repo> --workdir <checkout>` | Runs the loop, headless: ticks, heartbeat and a snapshot of the repository for `watch`. |
 | `grooveloop watch` | Terminal app that lists the live loops of the machine and shows the panel of one. It only reads local state files, never GitHub. |
-| `grooveloop doctor [--workdir <checkout>] [--repo <owner>/<repo>]` | Preflight: probes every adapter (GitHub auth, the agent engines the profiles use, profiles; Docker only warns; with `--repo`, the auto-merge setup). `loop` runs the same preflight before its first tick. |
+| `grooveloop doctor [--workdir <checkout>] [--repo <owner>/<repo>]` | Preflight: probes every adapter (GitHub auth, the default branch of the repository on `origin`, the agent engines the profiles use, profiles; Docker only warns; with `--repo`, the auto-merge setup). Without `--repo`, the repository is the one of the `origin` remote of the checkout. `loop` runs the same preflight before its first tick. |
 | `grooveloop note` / `grooveloop journal` | Write and read the journal of a Story. |
 | `grooveloop usage --repo <owner>/<repo> --slice <n>` | Cost of the agent runs of a slice, by token class and by model. |
 

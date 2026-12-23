@@ -1,8 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import subprocess
+from typing import TYPE_CHECKING, Any
+from unittest.mock import create_autospec
 
 import pytest
+from github import Github
+from github.GithubException import GithubException
 
 from grooveloop.bootstrap import container
 from grooveloop.cli import doctor_command
@@ -10,6 +14,7 @@ from grooveloop.delivery.infrastructure.github_pull_request_merger_probe import 
 from grooveloop.shared.infrastructure.agent_profiles_probe import AgentProfilesProbe
 from grooveloop.shared.infrastructure.agent_workdir import AgentWorkdir
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
+from grooveloop.shared.infrastructure.default_branch_probe import DefaultBranchProbe
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.filesystem_agent_profiles import PROFILE_NAMES
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
@@ -38,6 +43,36 @@ def _workdir_whose_profiles_run_on(tmp_path: Path, engine: str, profile_names: l
     return str(tmp_path)
 
 
+def _checkout_with_origin(tmp_path: Path, url: str) -> str:
+    subprocess.run(["git", "init", str(tmp_path)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(tmp_path), "remote", "add", "origin", url], check=True, capture_output=True)
+
+    return str(tmp_path)
+
+
+def _github_without_repositories() -> Any:
+    github = create_autospec(Github, spec_set=True, instance=True)
+    github.get_repo.side_effect = GithubException(404, {"message": "Not Found"}, {})
+
+    return github
+
+
+@pytest.fixture
+def every_probe_but_the_default_branch_passes() -> Iterator[None]:
+    with (
+        container.override(GithubAuthProbe, PassingProbe()),
+        container.override(GithubGraphQLProbe, PassingProbe()),
+        container.override(AgentProfilesProbe, PassingProbe()),
+        container.override(ClaudeProbe, PassingProbe()),
+        container.override(OpencodeProbe, PassingProbe()),
+        container.override(GrooveloopCliProbe, PassingProbe()),
+        container.override(DockerComposeProbe, PassingProbe()),
+        container.override(GithubPullRequestMergerProbe, PassingProbe()),
+        container.override(Github, _github_without_repositories()),
+    ):
+        yield
+
+
 @pytest.fixture
 def all_probes_pass() -> Iterator[None]:
     with (
@@ -48,6 +83,7 @@ def all_probes_pass() -> Iterator[None]:
         container.override(OpencodeProbe, PassingProbe()),
         container.override(GrooveloopCliProbe, PassingProbe()),
         container.override(DockerComposeProbe, PassingProbe()),
+        container.override(DefaultBranchProbe, PassingProbe()),
     ):
         yield
 
@@ -62,6 +98,7 @@ def one_probe_fails() -> Iterator[None]:
         container.override(OpencodeProbe, PassingProbe()),
         container.override(GrooveloopCliProbe, PassingProbe()),
         container.override(DockerComposeProbe, PassingProbe()),
+        container.override(DefaultBranchProbe, PassingProbe()),
     ):
         yield
 
@@ -146,3 +183,21 @@ class TestDoctorCommand:
         assert exit_code == 1
         assert "[fail] github-pull-request-merger: not available" in capsys.readouterr().out
         assert container.get(TargetRepo) == TargetRepo("acme/sample")
+
+    def test_should_check_the_default_branch_of_the_origin_repository_without_a_repo(
+        self, every_probe_but_the_default_branch_passes: None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        exit_code = doctor_command.run(workdir=_checkout_with_origin(tmp_path, "git@github.com:acme/origin.git"))
+
+        assert exit_code == 1
+        assert "[fail] default-branch: cannot resolve the default branch of acme/origin" in capsys.readouterr().out
+
+    def test_should_check_the_default_branch_of_the_given_repo(
+        self, every_probe_but_the_default_branch_passes: None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        exit_code = doctor_command.run(
+            workdir=_checkout_with_origin(tmp_path, "git@github.com:acme/origin.git"), repo="acme/sample"
+        )
+
+        assert exit_code == 1
+        assert "[fail] default-branch: cannot resolve the default branch of acme/sample" in capsys.readouterr().out
