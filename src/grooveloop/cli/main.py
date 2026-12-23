@@ -60,10 +60,12 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     doctor_parser.add_argument(
-        "--workdir", default=".", help="Base checkout (with .git) the agent profiles are read from"
+        "--workdir", default=".", help="Base checkout (with .git) whose agent profiles and origin are checked"
     )
     doctor_parser.add_argument(
-        "--repo", default=None, help="Target repository (owner/repo) whose auto-merge setup is checked"
+        "--repo",
+        default=None,
+        help="Target repository (owner/repo), by default the one of origin; also checks its auto-merge setup",
     )
 
     loop_parser = subparsers.add_parser(

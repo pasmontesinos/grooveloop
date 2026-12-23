@@ -9,6 +9,7 @@ from grooveloop.delivery.infrastructure.github_pull_request_merger_probe import 
 from grooveloop.shared.domain.agent_profiles import AgentProfiles
 from grooveloop.shared.infrastructure.agent_profiles_probe import AgentProfilesProbe
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
+from grooveloop.shared.infrastructure.default_branch_probe import DefaultBranchProbe
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.filesystem_agent_profiles import PROFILE_NAMES
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
 
 _GITHUB_PROBES: list[type[Probe]] = [GithubAuthProbe, GithubGraphQLProbe]
 _ENGINE_PROBES: dict[str, type[Probe]] = {"claude": ClaudeProbe, "opencode": OpencodeProbe}
+_REPOSITORY_PROBES: list[type[Probe]] = [DefaultBranchProbe]
 _LOCAL_PROBES: list[type[Probe]] = [GrooveloopCliProbe, AgentProfilesProbe]
 _OPTIONAL_PROBES: list[type[Probe]] = [DockerComposeProbe]
 
@@ -64,7 +66,7 @@ def _required_probes(with_merger: bool) -> list[type[Probe]]:
     engine_probes = [probe_type for engine, probe_type in _ENGINE_PROBES.items() if engine in engines]
     merger_probes: list[type[Probe]] = [GithubPullRequestMergerProbe] if with_merger else []
 
-    return _GITHUB_PROBES + engine_probes + _LOCAL_PROBES + merger_probes
+    return _GITHUB_PROBES + _REPOSITORY_PROBES + engine_probes + _LOCAL_PROBES + merger_probes
 
 
 def _engines_in_use() -> set[str]:

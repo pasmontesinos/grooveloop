@@ -30,6 +30,7 @@ from grooveloop.shared.infrastructure.claude_command import ClaudeCommand
 from grooveloop.shared.infrastructure.claude_log_reader import ClaudeLogReader
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
 from grooveloop.shared.infrastructure.default_branch import DefaultBranch
+from grooveloop.shared.infrastructure.default_branch_probe import DefaultBranchProbe
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.docker_workspace_containers import DockerWorkspaceContainers
 from grooveloop.shared.infrastructure.event_handler_registry import EventHandlerRegistry
@@ -52,6 +53,7 @@ from grooveloop.shared.infrastructure.mapped_agent_runner_registry import Mapped
 from grooveloop.shared.infrastructure.opencode_command import OpencodeCommand
 from grooveloop.shared.infrastructure.opencode_log_reader import OpencodeLogReader
 from grooveloop.shared.infrastructure.opencode_probe import OpencodeProbe
+from grooveloop.shared.infrastructure.origin_repo import origin_repo
 from grooveloop.shared.infrastructure.query_handler_registry import QueryHandlerRegistry
 from grooveloop.shared.infrastructure.repos_dir import ReposDir
 from grooveloop.shared.infrastructure.runs_dir import RunsDir
@@ -59,6 +61,7 @@ from grooveloop.shared.infrastructure.signal_process_liveness import SignalProce
 from grooveloop.shared.infrastructure.signal_workspace_processes import SignalWorkspaceProcesses
 from grooveloop.shared.infrastructure.subprocess_agent_runner import SubprocessAgentRunner
 from grooveloop.shared.infrastructure.system_clock import SystemClock
+from grooveloop.shared.infrastructure.target_repo import TargetRepo
 
 _AGENT_COMMANDS: list[AgentCommand] = [ClaudeCommand(), OpencodeCommand()]
 
@@ -119,6 +122,16 @@ class SharedModule(Module):
     @provider
     def github_graphql_probe(self, github: Github) -> GithubGraphQLProbe:
         return GithubGraphQLProbe(github)
+
+    @provider
+    def target_repo(self, agent_workdir: AgentWorkdir) -> TargetRepo:
+        return origin_repo(agent_workdir.value)
+
+    @provider
+    def default_branch_probe(
+        self, github: Github, target_repo: TargetRepo, agent_workdir: AgentWorkdir
+    ) -> DefaultBranchProbe:
+        return DefaultBranchProbe(github, repo=target_repo.value, workdir=agent_workdir.value)
 
     @provider
     def agent_command(self) -> AgentCommand:

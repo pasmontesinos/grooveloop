@@ -83,7 +83,7 @@ def bind_invocation_inputs(
     container.bind(AutoMerge, AutoMerge(auto_merge))
 ```
 
-`loop` and `tick` call it; `doctor` binds only `AgentWorkdir` and, with `--repo`, `TargetRepo`.
+`loop` and `tick` call it; `doctor` binds only `AgentWorkdir` and, with `--repo`, `TargetRepo`. Without that bind, the `TargetRepo` provider of `SharedModule` reads the repository from the `origin` remote of `AgentWorkdir` (`origin_repo.py`) and raises when it cannot; it is not a fake default, and a bound value always replaces it.
 
 `DefaultBranch` (the default branch of the target repository) is not a CLI argument, so it is not in `bind_invocation_inputs`: `loop_command.run` binds it once per session, after the preflight, from the `Repository` it loads at startup. The tick does not bind it again, so a test that resolves an `AgentRunner`, an `AgentRunnerRegistry` or a `RefinementTask` from the container without going through `loop` binds it itself.
 

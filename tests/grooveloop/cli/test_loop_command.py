@@ -30,6 +30,7 @@ from grooveloop.shared.infrastructure.agent_profiles_probe import AgentProfilesP
 from grooveloop.shared.infrastructure.claude_probe import ClaudeProbe
 from grooveloop.shared.infrastructure.cli.exit_code import ExitCode
 from grooveloop.shared.infrastructure.default_branch import DefaultBranch
+from grooveloop.shared.infrastructure.default_branch_probe import DefaultBranchProbe
 from grooveloop.shared.infrastructure.docker_compose_probe import DockerComposeProbe
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
 from grooveloop.shared.infrastructure.github_graphql_probe import GithubGraphQLProbe
@@ -132,6 +133,7 @@ def every_environment_probe_passes() -> Iterator[None]:
         container.override(GrooveloopCliProbe, PassingProbe()),
         container.override(AgentProfilesProbe, PassingProbe()),
         container.override(DockerComposeProbe, PassingProbe()),
+        container.override(DefaultBranchProbe, PassingProbe()),
     ):
         yield
 
