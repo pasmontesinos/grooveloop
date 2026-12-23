@@ -4,11 +4,16 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from grooveloop.learning.domain.lesson_comment import LessonComment
+    from grooveloop.shared.domain.default_branches import DefaultBranches
 
 
 class RefinementTask:
-    def build(self, pull_request: int, comments: list[LessonComment]) -> str:
+    def __init__(self, default_branches: DefaultBranches) -> None:
+        self._default_branches = default_branches
+
+    def build(self, pull_request: int, comments: list[LessonComment], repo: str) -> str:
         lessons = "\n\n".join(self._render_comment(index, comment) for index, comment in enumerate(comments, 1))
+        default_branch = self._default_branches.of(repo)
 
         return (
             f'Evaluate the lessons marked with "/grooveloop-learn" in the Pull Request #{pull_request} and decide '
@@ -19,8 +24,8 @@ class RefinementTask:
             "Discard the lessons when the current conventions already cover them, when they are a one-off detail "
             "with no reusable value, or when they teach no rule that generalizes.\n\n"
             "If they bring a convention to codify: edit `docs/conventions/` or `CLAUDE.md` minimally. You run in "
-            "a worktree with a detached HEAD on `master`, so for the change to persist you must do the full git "
-            "flow before opening the Pull Request, just like the developer with its slices: "
+            f"a worktree with a detached HEAD on `{default_branch}`, so for the change to persist you must do the full "
+            "git flow before opening the Pull Request, just like the developer with its slices: "
             "(1) create a descriptive branch with `git checkout -b docs/conventions-<topic>`, (2) commit the change "
             "with `git commit`, (3) publish the branch with `git push -u origin <branch>`, and (4) open the "
             'conventions Pull Request with the label "grooveloop" (`gh pr create --label grooveloop`) whose title '

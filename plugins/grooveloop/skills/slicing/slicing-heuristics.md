@@ -100,4 +100,4 @@ If none applies, **the plan splits the change into at least two slices**: expand
 - Titles with "and" or "or", which hide several features.
 - Verification in prose, without the full command and its executable assert.
 - Different verification commands in the Spec and in the slice plan.
-- Treating the observable verification as a requirement to approve the PR. It runs on `master`, already merged.
+- Treating the observable verification as a requirement to approve the PR. It runs on the default branch, already merged.

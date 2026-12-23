@@ -16,12 +16,14 @@ from grooveloop.shared.domain.agent_profile import AgentProfile
 from grooveloop.shared.domain.agent_task_type import AgentTaskType
 from tests.grooveloop.learning.mothers.lesson_mother import LessonMother
 from tests.playground.shared.infrastructure.clock import clock_at
+from tests.playground.shared.infrastructure.default_branches import default_branches_of
 from tests.playground.shared.infrastructure.fake_agent_profiles import FakeAgentProfiles
 from tests.playground.shared.infrastructure.fake_agent_runner import FakeAgentRunner
 from tests.playground.shared.infrastructure.fake_agent_runner_registry import FakeAgentRunnerRegistry
 from tests.playground.shared.infrastructure.fake_lesson_repository import FakeLessonRepository
 
 _NOW = datetime(2026, 10, 16, 12, 0, tzinfo=UTC)
+_MAIN = default_branches_of({"owner/repo": "main"})
 
 
 def _scribe(
@@ -64,7 +66,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -83,7 +85,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -101,7 +103,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -117,7 +119,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -134,7 +136,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -147,6 +149,22 @@ class TestRefineConventionsCommandHandler:
         assert "git push" in instruction
         assert "gh pr create --label grooveloop" in instruction
 
+    def test_the_task_names_the_default_branch_of_the_repository(self) -> None:
+        agent_runner = FakeAgentRunner()
+        handler = RefineConventionsCommandHandler(
+            agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
+            agent_profiles=FakeAgentProfiles([_scribe()]),
+            lesson_repository=FakeLessonRepository(),
+            refinement_task=RefinementTask(_MAIN),
+            clock=clock_at(_NOW),
+            lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
+        )
+
+        handler(_command())
+
+        assert "detached HEAD on `main`" in agent_runner.last_instruction
+        assert "`master`" not in agent_runner.last_instruction
+
     def test_saves_the_lesson_in_progress_after_dispatching(self) -> None:
         agent_runner = FakeAgentRunner()
         lesson_repository = FakeLessonRepository()
@@ -154,7 +172,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=lesson_repository,
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -176,7 +194,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=registry,
             agent_profiles=FakeAgentProfiles([_scribe(engine="opencode")]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -193,7 +211,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles(),
             lesson_repository=lesson_repository,
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -210,7 +228,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=lesson_repository,
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -229,7 +247,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(agent_runner),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=lesson_repository,
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=create_autospec(LessonCommentMarker, spec_set=True, instance=True),
         )
@@ -248,7 +266,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(FakeAgentRunner()),
             agent_profiles=FakeAgentProfiles([_scribe()]),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=marker,
         )
@@ -264,7 +282,7 @@ class TestRefineConventionsCommandHandler:
             agent_runner_registry=FakeAgentRunnerRegistry(FakeAgentRunner()),
             agent_profiles=FakeAgentProfiles(),
             lesson_repository=FakeLessonRepository(),
-            refinement_task=RefinementTask(),
+            refinement_task=RefinementTask(_MAIN),
             clock=clock_at(_NOW),
             lesson_comment_marker=marker,
         )

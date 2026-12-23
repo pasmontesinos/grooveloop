@@ -89,7 +89,8 @@ class TestContainerWiring:
         assert isinstance(container.get(EventDispatcher), InjectorEventDispatcher)
 
     def test_should_resolve_a_runner_for_every_supported_engine(self) -> None:
-        registry = container.get(AgentRunnerRegistry)
+        with container.override(Github, github_client_for_any_repo()):
+            registry = container.get(AgentRunnerRegistry)
 
         assert isinstance(registry.runner_for("claude"), SubprocessAgentRunner)
         assert isinstance(registry.runner_for("opencode"), SubprocessAgentRunner)

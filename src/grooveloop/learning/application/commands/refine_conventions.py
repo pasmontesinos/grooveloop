@@ -69,7 +69,7 @@ class RefineConventionsCommandHandler(CommandHandler[RefineConventionsCommand, N
         comments = [LessonComment(**comment) for comment in command.comments]
 
         self._agent_runner_registry.runner_for(profile.engine).dispatch(
-            profile.render(self._refinement_task.build(command.source_pull_request, comments)),
+            profile.render(self._refinement_task.build(command.source_pull_request, comments, command.repo)),
             command.workdir,
             AgentTaskType.REFINE_CONVENTIONS,
             slice_id=str(command.source_pull_request),

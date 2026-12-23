@@ -16,6 +16,7 @@ from grooveloop.shared.domain.agent_runner import AgentRunner
 from grooveloop.shared.domain.agent_runner_registry import AgentRunnerRegistry
 from grooveloop.shared.domain.agent_workspaces import AgentWorkspaces
 from grooveloop.shared.domain.clock import Clock
+from grooveloop.shared.domain.default_branches import DefaultBranches
 from grooveloop.shared.domain.loop_presence import LoopPresence
 from grooveloop.shared.domain.loop_snapshots import LoopSnapshots
 from grooveloop.shared.domain.process_liveness import ProcessLiveness
@@ -39,6 +40,7 @@ from grooveloop.shared.infrastructure.filesystem_loop_snapshots import Filesyste
 from grooveloop.shared.infrastructure.filesystem_pull_request_details import FilesystemPullRequestDetails
 from grooveloop.shared.infrastructure.filesystem_story_specs import FilesystemStorySpecs
 from grooveloop.shared.infrastructure.github_auth_probe import GithubAuthProbe
+from grooveloop.shared.infrastructure.github_default_branches import GithubDefaultBranches
 from grooveloop.shared.infrastructure.github_graphql_probe import GithubGraphQLProbe
 from grooveloop.shared.infrastructure.github_read_cache import GithubReadCache
 from grooveloop.shared.infrastructure.github_token import github_token
@@ -112,6 +114,10 @@ class SharedModule(Module):
         return Github(auth=Auth.Token(github_token()))
 
     @provider
+    def default_branches(self, github: Github, cache: GithubReadCache) -> DefaultBranches:
+        return GithubDefaultBranches(github, cache)
+
+    @provider
     def github_auth_probe(self, github: Github) -> GithubAuthProbe:
         return GithubAuthProbe(github)
 
@@ -125,20 +131,33 @@ class SharedModule(Module):
 
     @provider
     def agent_runner(
-        self, clock: Clock, command: AgentCommand, runs_dir: RunsDir, log_readers: AgentLogReaders
+        self,
+        clock: Clock,
+        command: AgentCommand,
+        runs_dir: RunsDir,
+        log_readers: AgentLogReaders,
+        default_branches: DefaultBranches,
     ) -> AgentRunner:
         return SubprocessAgentRunner(
-            runs_dir=runs_dir.value, clock=clock, command=command, log_readers=log_readers.value
+            runs_dir=runs_dir.value,
+            clock=clock,
+            command=command,
+            log_readers=log_readers.value,
+            default_branches=default_branches,
         )
 
     @provider
     def agent_runner_registry(
-        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders
+        self, clock: Clock, runs_dir: RunsDir, log_readers: AgentLogReaders, default_branches: DefaultBranches
     ) -> AgentRunnerRegistry:
         return MappedAgentRunnerRegistry(
             {
                 command.engine: SubprocessAgentRunner(
-                    runs_dir=runs_dir.value, clock=clock, command=command, log_readers=log_readers.value
+                    runs_dir=runs_dir.value,
+                    clock=clock,
+                    command=command,
+                    log_readers=log_readers.value,
+                    default_branches=default_branches,
                 )
                 for command in _AGENT_COMMANDS
             }
