@@ -179,6 +179,16 @@ Rules:
 
 Project ports: **one repository per aggregate** — `StoryRepository` (`slicing`), `SliceRepository` (`delivery`), `SliceVerificationRepository` (`verification`), `LessonRepository` (`learning`) and `JournalEntryRepository` (`journal`) —; the read ports `AgentSessionRepository` (`delivery`) and `AgentRunContextRepository` (`journal`); the context ports `SliceLabels`, `PullRequestMerger`, `DirectiveMarker`, `MergedSliceSignal`, `LearnSignal`, `LessonCommentMarker`, `RefinementResult` and `ConventionsPullRequestStatus`; and the `shared` ports listed in `architecture.md` (`Clock`, `AgentRunner`, `AgentRunnerRegistry`, `AgentCommand`, `AgentLogReader`...). See [ADR-0004](../adr/0004-ports-and-adapters.md). There is no "god" repository spanning several aggregates.
 
+### When to add a port
+
+**Rule:** A new port needs a domain reason; fetching a value is not one. Before adding it, choose by how the value is used:
+
+| The value... | Do |
+|---|---|
+| is fixed for the whole session | Read it once in the entrypoint, bind it as a `frozen` value object (see `dependency-injection.md`) and pass the plain value to whoever needs it (`DefaultBranch`). |
+| changes, but the domain only needs the data | Read it in the entrypoint or the handler and pass it as a parameter (`RetryPolicy.is_due(retries, finished_at, now)`). |
+| is the response an aggregate operation needs to decide its own state | Add the port and pass it to that operation; the logic stays in the aggregate. |
+
 ### Repository method signatures
 
 - `save(entity: Entity) -> None`
@@ -295,3 +305,5 @@ Events **are not emitted by aggregates or published when a command finishes**, a
 - ❌ Changing `_status` outside the aggregate's transition methods.
 - ❌ Auto-retry of a slice in `FAILED` — it is terminal until human intervention; the capped retry happens before reaching it.
 - ❌ Reading `datetime.now()` in domain or application — use the `Clock` port.
+- ❌ A new port that only fetches a value (`DefaultBranches.of(repo) -> str`), or that needs a cache to be affordable — resolve the value at the edge and pass it in.
+- ❌ Domain code that goes through ports to collect the data it works with — the entrypoint or the handler reads it and the domain receives it as a value.
